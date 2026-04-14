@@ -3,11 +3,13 @@ import mongoose from 'mongoose';
 import { errors } from 'celebrate';
 import userRoute from '@routes/user';
 import cardRoute from '@routes/card';
+import authRoute from '@routes/auth';
 import notFoundRote from '@routes/404';
 import { ICustomError } from '@/types/errors';
 import helmet from 'helmet';
-import { IRequestWithUser } from '@/types/api';
 import sanitizeBody from '@middleware/sanitize';
+
+const cookieParser = require('cookie-parser');
 
 const { PORT = 3000 } = process.env;
 
@@ -18,21 +20,14 @@ app
   .use(express.json())
   .use(express.urlencoded({ extended: false }))
   .use(sanitizeBody)
-  .use(helmet());
-
-// TODO: временное решение авторизации
-app.use((req: IRequestWithUser, res: Response, next: NextFunction) => {
-  req.user = {
-    _id: new mongoose.Types.ObjectId('69d89881b56f0d820590aa8e'),
-  };
-
-  next();
-});
+  .use(helmet())
+  .use(cookieParser());
 
 /** Роуты */
 app
   .use('/users', userRoute)
   .use('/cards', cardRoute)
+  .use('/', authRoute)
   /** Обработка несуществующих путей (404) */
   .use('*', notFoundRote);
 

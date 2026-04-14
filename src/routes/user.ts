@@ -1,7 +1,9 @@
-import { Router } from 'express';
+import { Router, Response } from 'express';
 import { celebrate, Joi } from 'celebrate';
 import userController from '@controllers/user';
 import authTest from '@middleware/auth-test';
+import joiValidate from '@validators/joi-validate';
+import { IRequestWithUser } from '@/types/api';
 
 const router = Router();
 const {
@@ -10,18 +12,15 @@ const {
   getUser,
   updateUser,
 } = userController;
+const { joiCreateUser } = joiValidate;
 
 router.get('/', getAllUsers);
 
+router.get('/me', authTest, (req: IRequestWithUser, res: Response) => req.user && res.redirect(`/users/${req.user._id}`));
+
 router.get('/:userId', getUser);
 
-router.post('/', celebrate({
-  body: Joi.object().keys({
-    name: Joi.string().required().min(2).max(30),
-    about: Joi.string().required().min(2).max(200),
-    avatar: Joi.string().required(),
-  }),
-}), createUser);
+router.post('/', celebrate(joiCreateUser), createUser);
 
 router.patch('/me', authTest, celebrate({
   body: Joi.object().keys({

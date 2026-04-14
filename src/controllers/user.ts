@@ -1,6 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import userModel from '@models/user';
 import { IRequestWithUser } from '@/types/api';
+import bcrypt from 'bcryptjs';
+import UnauthRequestError from '@errors/unauth-request';
+import jwt from 'jsonwebtoken';
 
 /** возвращает всех пользователей  */
 const getAllUsers = (req: Request, res: Response, next: NextFunction) => userModel.find({})
@@ -9,11 +12,24 @@ const getAllUsers = (req: Request, res: Response, next: NextFunction) => userMod
 
 /** создаёт пользователя  */
 const createUser = (req: Request, res: Response, next: NextFunction) => {
-  const { name, about, avatar } = req.body;
+  const {
+    email,
+    password,
+    name,
+    about,
+    avatar,
+  } = req.body;
 
-  return userModel.create({ name, about, avatar })
-    .then((user) => res.send({ data: user }))
-    .catch(next);
+  return bcrypt.hash(password, 10)
+    .then((hashedPassword) => userModel.create({
+      email,
+      password: hashedPassword,
+      name,
+      about,
+      avatar,
+    })
+      .then((user) => res.send({ data: user }))
+      .catch(next));
 };
 
 /** возвращает пользователя по _id  */
@@ -38,9 +54,40 @@ const updateUser = (
   .then((user) => res.send({ data: user }))
   .catch(next);
 
+/** аутентификация пользователя */
+const login = (req: Request, res: Response, next: NextFunction) => {
+  const { email, password } = req.body;
+
+  return userModel.findOne({ email }).select('+password')
+    .then((user) => {
+      if (!user) {
+        return Promise.reject(new UnauthRequestError('Неправильные почта или пароль'));
+      }
+
+      return bcrypt.compare(password, user.password)
+        .then((matched) => {
+          if (!matched) {
+            return Promise.reject(new UnauthRequestError('Неправильные почта или пароль'));
+          }
+
+          // TODO: Вынести секретный ключ токена в переменные окружения
+          const token = jwt.sign({ _id: user._id }, 'some-secret-key', { expiresIn: '7d' });
+
+          return res
+            .cookie('jwt', token, {
+              maxAge: 3600000 * 24 * 7,
+              httpOnly: true,
+            })
+            .end();
+        });
+    })
+    .catch(next);
+};
+
 export default {
   getAllUsers,
   createUser,
   getUser,
   updateUser,
+  login,
 };
