@@ -27,7 +27,7 @@ const cardSchema = new mongoose.Schema({
     trim: true,
     validate: {
       validator: (v: string) => {
-        const urlRegex = /^https?:\/\/(www\.)?([a-z0-9]+\.)+(?!\/)([a-z0-9]+)+(\/[.a-z0-9_-]+)*(\?[a-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+)?#?$/;
+        const urlRegex = /^https?:\/\/(www\.)?((?!.*www)[a-z0-9-]+\.)+(?!\/)([a-z0-9]+)+(\/[./a-z0-9_-]+)*(\?[a-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+)?#?$/;
         return urlRegex.test(v);
       },
       message: (props: ValidatorProps) => `${props.value} не является корректным URL!`,
