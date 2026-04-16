@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import cardModel from '@models/card';
 import { IRequestWithUser } from '@/types/api';
+import NotFoundError from '@errors/not-found';
+import ForbiddenError from '@errors/forbidden-request';
 
 /** возвращает все карточки  */
 const getAllCards = (req: Request, res: Response, next: NextFunction) => cardModel.find({})
@@ -18,11 +20,20 @@ const createCard = (req: IRequestWithUser, res: Response, next: NextFunction) =>
 };
 
 /** удаляет карточку по _id  */
-const deleteCard = (req: Request, res: Response, next: NextFunction) => {
+const deleteCard = (req: IRequestWithUser, res: Response, next: NextFunction) => {
   const { cardId } = req.params;
 
-  return cardModel.findByIdAndRemove(cardId)
-    .then((card) => res.send({ data: card }))
+  return cardModel.findById(cardId)
+    // eslint-disable-next-line consistent-return
+    .then((card) => {
+      if (!card) {
+        next(new NotFoundError('Карточка не найдена'));
+      } else if (String(card.owner) !== String(req.user!._id)) {
+        next(new ForbiddenError('Нет прав доступа'));
+      } else {
+        card.deleteOne().then(() => res.send({ data: card }));
+      }
+    })
     .catch(next);
 };
 

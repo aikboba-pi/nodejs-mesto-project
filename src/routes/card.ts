@@ -14,7 +14,7 @@ const {
 
 router.get('/', getAllCards);
 
-router.delete('/:cardId', deleteCard);
+router.delete('/:cardId', authTest, deleteCard);
 
 router.post('/', authTest, celebrate({
   body: Joi.object().keys({

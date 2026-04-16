@@ -7,19 +7,22 @@ import authRoute from '@routes/auth';
 import notFoundRote from '@routes/404';
 import { ICustomError } from '@/types/errors';
 import helmet from 'helmet';
-import sanitizeBody from '@middleware/sanitize';
+import sanitizeMiddleware from '@middleware/sanitize';
+import loggerMiddleware from '@middleware/logger';
 
 const cookieParser = require('cookie-parser');
 
+const { requestLogger, errorLogger } = loggerMiddleware;
 const { PORT = 3000 } = process.env;
 
 const app = express();
 
 /** Хелперы и утилиты */
 app
+  .use(requestLogger)
   .use(express.json())
   .use(express.urlencoded({ extended: false }))
-  .use(sanitizeBody)
+  .use(sanitizeMiddleware)
   .use(helmet())
   .use(cookieParser());
 
@@ -32,7 +35,9 @@ app
   .use('*', notFoundRote);
 
 /** обработчик ошибок celebrate */
-app.use(errors());
+app
+  .use(errorLogger)
+  .use(errors());
 
 /** Глобальный обработчик ошибок */
 app.use((err: ICustomError, req: Request, res: Response, next: NextFunction) => {

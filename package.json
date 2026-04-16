@@ -33,8 +33,11 @@
     "cookie-parser": "^1.4.7",
     "es-escape-html": "^0.1.1",
     "express": "^4.18.1",
+    "express-winston": "^4.2.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^6.5.0"
+    "mongoose": "^6.5.0",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0"
   }
 }

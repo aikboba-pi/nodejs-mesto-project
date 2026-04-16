@@ -18,11 +18,13 @@ const cardSchema = new mongoose.Schema({
     required: true,
     minlength: 2,
     maxlength: 30,
+    trim: true,
   },
   /** ссылка на картинку */
   link: {
     type: String,
     required: true,
+    trim: true,
   },
   /** МОДЕЛЬ пользователя: автор карточки */
   owner: {

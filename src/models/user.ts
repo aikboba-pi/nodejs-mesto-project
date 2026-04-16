@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { ValidatorProps } from 'mongoose';
 
 export interface IUser {
   _id: mongoose.Types.ObjectId;
@@ -47,6 +47,13 @@ const userSchema = new mongoose.Schema({
   avatar: {
     type: String,
     default: 'https://pictures.s3.yandex.net/resources/jacques-cousteau_1604399756.png',
+    validate: {
+      validator: (v: string) => {
+        const urlRegex = /^https?:\/\/(www\.)?(?!.*www)[a-z0-9]+\.([a-z0-9]+)+(\?[a-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+)?#?$/;
+        return urlRegex.test(v);
+      },
+      message: (props: ValidatorProps) => `${props.value} не является корректным URL!`,
+    },
   },
 });
 
