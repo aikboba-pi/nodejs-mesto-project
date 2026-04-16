@@ -4,6 +4,7 @@ import { IRequestWithUser } from '@/types/api';
 import bcrypt from 'bcryptjs';
 import UnauthRequestError from '@errors/unauth-request';
 import jwt from 'jsonwebtoken';
+import ConflictError from '@errors/conflict-request';
 
 /** возвращает всех пользователей  */
 const getAllUsers = (req: Request, res: Response, next: NextFunction) => userModel.find({})
@@ -20,16 +21,23 @@ const createUser = (req: Request, res: Response, next: NextFunction) => {
     avatar,
   } = req.body;
 
-  return bcrypt.hash(password, 10)
+  return userModel.findOne({ email })
+    .then((user) => {
+      if (user) {
+        return Promise.reject(new ConflictError('Такой пользователь уже существует!'));
+      }
+
+      return bcrypt.hash(password, 10);
+    })
     .then((hashedPassword) => userModel.create({
       email,
       password: hashedPassword,
       name,
       about,
       avatar,
-    })
-      .then((user) => res.send({ data: user }))
-      .catch(next));
+    }))
+    .then((user) => res.send({ data: user }))
+    .catch(next);
 };
 
 /** возвращает пользователя по _id  */

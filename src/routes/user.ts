@@ -14,13 +14,13 @@ const {
 } = userController;
 const { joiCreateUser } = joiValidate;
 
-router.get('/', getAllUsers);
+router.get('/', authTest, getAllUsers);
 
 router.get('/me', authTest, (req: IRequestWithUser, res: Response) => req.user && res.redirect(`/users/${req.user._id}`));
 
-router.get('/:userId', getUser);
+router.get('/:userId', authTest, getUser);
 
-router.post('/', celebrate(joiCreateUser), createUser);
+router.post('/', authTest, celebrate(joiCreateUser), createUser);
 
 router.patch('/me', authTest, celebrate({
   body: Joi.object().keys({

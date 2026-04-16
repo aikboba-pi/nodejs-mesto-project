@@ -12,7 +12,7 @@ const {
   dislikeCard,
 } = cardController;
 
-router.get('/', getAllCards);
+router.get('/', authTest, getAllCards);
 
 router.delete('/:cardId', authTest, deleteCard);
 

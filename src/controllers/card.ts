@@ -24,15 +24,17 @@ const deleteCard = (req: IRequestWithUser, res: Response, next: NextFunction) =>
   const { cardId } = req.params;
 
   return cardModel.findById(cardId)
-    // eslint-disable-next-line consistent-return
     .then((card) => {
       if (!card) {
-        next(new NotFoundError('Карточка не найдена'));
-      } else if (String(card.owner) !== String(req.user!._id)) {
-        next(new ForbiddenError('Нет прав доступа'));
-      } else {
-        card.deleteOne().then(() => res.send({ data: card }));
+        return Promise.reject(new NotFoundError('Карточка не найдена'));
       }
+
+      if (String(card.owner) !== String(req.user!._id)) {
+        return Promise.reject(new ForbiddenError('Нет прав доступа'));
+      }
+
+      return card.deleteOne()
+        .then(() => res.send({ data: card }));
     })
     .catch(next);
 };

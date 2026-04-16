@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { ValidatorProps } from 'mongoose';
 import { IUser } from './user';
 
 export interface ICard {
@@ -25,6 +25,13 @@ const cardSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
+    validate: {
+      validator: (v: string) => {
+        const urlRegex = /^https?:\/\/(www\.)?([a-z0-9]+\.)+(?!\/)([a-z0-9]+)+(\/[.a-z0-9_-]+)*(\?[a-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+)?#?$/;
+        return urlRegex.test(v);
+      },
+      message: (props: ValidatorProps) => `${props.value} не является корректным URL!`,
+    },
   },
   /** МОДЕЛЬ пользователя: автор карточки */
   owner: {
