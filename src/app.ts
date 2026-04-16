@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express, { NextFunction, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { errors } from 'celebrate';
@@ -13,7 +14,7 @@ import loggerMiddleware from '@middleware/logger';
 const cookieParser = require('cookie-parser');
 
 const { requestLogger, errorLogger } = loggerMiddleware;
-const { PORT = 3000 } = process.env;
+const { PORT = 3000, DB_URL = '' } = process.env;
 
 const app = express();
 
@@ -54,7 +55,7 @@ app.use((err: ICustomError, req: Request, res: Response, next: NextFunction) => 
 });
 
 // подключаемся к серверу MongoDB
-mongoose.connect('mongodb://localhost:27017/mestodb', {
+mongoose.connect(DB_URL, {
   autoIndex: false,
 });
 

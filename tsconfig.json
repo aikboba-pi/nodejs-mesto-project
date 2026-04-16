@@ -25,7 +25,8 @@
       "@models/*": ["models/*"],
       "@routes/*": ["routes/*"],
       "@middleware/*": ["middleware/*"],
-      "@validators/*": ["validators/*"]
+      "@validators/*": ["validators/*"],
+      "@config/*": ["config/*"]
     }
   },
   "include": [

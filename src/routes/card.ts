@@ -14,7 +14,11 @@ const {
 
 router.get('/', authTest, getAllCards);
 
-router.delete('/:cardId', authTest, deleteCard);
+router.delete('/:cardId', authTest, celebrate({
+  params: Joi.object().keys({
+    cardId: Joi.string().hex().length(24).required(),
+  }),
+}), deleteCard);
 
 router.post('/', authTest, celebrate({
   body: Joi.object().keys({
@@ -23,7 +27,15 @@ router.post('/', authTest, celebrate({
   }),
 }), createCard);
 
-router.put('/:cardId/likes', authTest, likeCard);
-router.delete('/:cardId/likes', authTest, dislikeCard);
+router.put('/:cardId/likes', authTest, celebrate({
+  params: Joi.object().keys({
+    cardId: Joi.string().hex().length(24).required(),
+  }),
+}), likeCard);
+router.delete('/:cardId/likes', authTest, celebrate({
+  params: Joi.object().keys({
+    cardId: Joi.string().hex().length(24).required(),
+  }),
+}), dislikeCard);
 
 export default router;

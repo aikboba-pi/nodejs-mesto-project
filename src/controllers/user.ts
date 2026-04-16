@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import UnauthRequestError from '@errors/unauth-request';
 import jwt from 'jsonwebtoken';
 import ConflictError from '@errors/conflict-request';
+import Config from '@config/config';
 
 /** возвращает всех пользователей  */
 const getAllUsers = (req: Request, res: Response, next: NextFunction) => userModel.find({})
@@ -36,7 +37,17 @@ const createUser = (req: Request, res: Response, next: NextFunction) => {
       about,
       avatar,
     }))
-    .then((user) => res.send({ data: user }))
+    .then((user) => {
+      res.send({
+        data: {
+          _id: user._id,
+          email: user.email,
+          name: user.name,
+          about: user.about,
+          avatar: user.avatar,
+        },
+      });
+    })
     .catch(next);
 };
 
@@ -79,7 +90,7 @@ const login = (req: Request, res: Response, next: NextFunction) => {
           }
 
           // TODO: Вынести секретный ключ токена в переменные окружения
-          const token = jwt.sign({ _id: user._id }, 'some-secret-key', { expiresIn: '7d' });
+          const token = jwt.sign({ _id: user._id }, Config.JWT_SECRET, { expiresIn: '7d' });
 
           return res
             .cookie('jwt', token, {
